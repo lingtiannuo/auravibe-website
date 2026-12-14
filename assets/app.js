@@ -78,7 +78,7 @@ var MSG = {
   },
   zh: {
     req: '这一项为必填。', choose: '请选择一项。', email: '请输入有效的邮箱地址。',
-    phone: '请输入有效的手机号。', linkedin: '请粘贴你的 LinkedIn 主页链接。',
+    phone: '请输入有效的手机号。', linkedin: '请粘贴你的领英主页链接。',
     date: '请填写出生日期。', age: '参加活动需年满 21 岁。',
     min: function (n) { return '请至少选择 ' + n + ' 项。'; }, max: function (n) { return '最多选择 ' + n + ' 项。'; },
     other: '请在输入框里补充说明。', photo: '请上传这张照片。', ftype: '请使用 JPG、PNG 或 HEIC 格式。',
@@ -393,12 +393,13 @@ function setLang(l) {
   $$('[data-ph-en]').forEach(function (el) { el.placeholder = lang === 'zh' ? el.dataset.phZh : el.dataset.phEn; });
   $$('option[data-en]').forEach(function (op) { op.textContent = op.dataset[lang]; });
   var tt = root.dataset['title' + (lang === 'zh' ? 'Zh' : 'En')]; if (tt) document.title = tt;
-  store.set('av-lang', lang);
+  store.set('aura-hero-lang', lang);
   if (window.__avForm) { window.__avForm.updateProgress(); window.__avForm.updateCounts(); }
   refreshErrors();
+  if (pform && !pform.hidden) { const btn=pform.querySelector('button[type=submit]'), msg=document.getElementById('pmsg'); if(btn.disabled) btn.textContent=M('sending'); else if(msg.textContent){msg.textContent=M('failed');btn.textContent=M('send');} }
 }
 $$('.lang button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.lang); }); });
-var saved = store.get('av-lang');
+var saved = store.get('aura-hero-lang');
 setLang(saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en'));
 })();
 
@@ -468,13 +469,9 @@ setLang(saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ?
   window.__avMotion = true;
   if (reduce) { root.classList.remove('js-motion'); return; }
 
-  /* reading progress + header hide/show */
-  var bar = document.createElement('div'); bar.className = 'progress-bar'; bar.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(bar);
   var nav = document.querySelector('.nav'), lastY = window.scrollY, ticking = false;
   function onScroll() {
-    var y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+    var y = window.scrollY;
     if (nav && !nav.classList.contains('open')) {
       if (y > lastY + 6 && y > 160) nav.classList.add('hide');
       else if (y < lastY - 6 || y < 160) nav.classList.remove('hide');
@@ -510,7 +507,7 @@ setLang(saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ?
   var SEL = [
     'main .sh', '.mani > *', '.steps4 > li', '.evgrid > .ev', '.formats > div',
     '.room > div', '.rules > *', '.rules ol > li', '.faq .qs > details', '.faqg', '.strip > .ph', '.band', '.cta > *',
-    '.values > div', '.team > div', '.offer > div', '.reach > li', '.story .body > *', '.story > h2', '.article > section',
+    '.values > div', '.team > div', '.offer > div', '.reach > li', '.story > h2', '.article > section',
     '.evhero > *', '.facts2 > *', '.sched > li', '.know > div', '.evcta .band', '.cols2 > *', '.grid3 > *', '.fd-ph', '.fd-tx > :not(.ltr)', '.ltr > p'
   ].join(',');
   var all = Array.prototype.slice.call(document.querySelectorAll(SEL));
@@ -548,7 +545,7 @@ setLang(saved || ((navigator.language || '').toLowerCase().indexOf('zh') === 0 ?
   }
 
   /* smooth FAQ open / close */
-  document.querySelectorAll('details').forEach(function (d) {
+  document.querySelectorAll('details:not(.questions-list > details)').forEach(function (d) {
     var s = d.querySelector('summary'); if (!s || !d.animate) return;
     var busy = false;
     s.addEventListener('click', function (e) {

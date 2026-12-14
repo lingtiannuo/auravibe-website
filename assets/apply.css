@@ -1,0 +1,94 @@
+/* One reading column for all six application steps. */
+:is(#appform,#partnerform){max-width:780px;margin-inline:auto;--edge:clamp(0px,3vw,36px);--fline:#414047;--mute:#b4b1ba;scroll-margin-top:100px}
+:is(#appform,#partnerform) .ftabs li{padding-block:17px 15px;font-weight:500}
+:is(#appform,#partnerform) .ftabs .on{color:var(--pink);border-bottom-color:var(--pink)}
+:is(#appform,#partnerform) .panel{padding:42px var(--edge) 38px}
+:is(#appform,#partnerform) .ptitle{margin:10px 0 0;line-height:1.1}
+:is(#appform,#partnerform) .pnote{font-size:15px;line-height:1.6;margin:14px 0 0}
+:is(#appform,#partnerform) .fields{gap:28px;margin-top:34px;grid-template-columns:minmax(0,1fr)}
+:is(#appform,#partnerform) .fields>.two{display:contents}
+:is(#appform,#partnerform) .fields>.two>.q{display:block;grid-row:auto}
+:is(#appform,#partnerform) :is(.q,.prompt,.txt,.ctl,.chips,.pv,.slots,.panel,.consents,.two){min-width:0}
+:is(#appform,#partnerform) .lb{width:100%;gap:9px;align-items:baseline;margin:0 0 10px;font:600 16px/1.45 Inter,system-ui,sans-serif}
+:is(#appform,#partnerform) .n{min-width:0;color:var(--pink);font:500 13px/1.4 Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+:is(#appform,#partnerform) .req{color:var(--pink)}
+:is(#appform,#partnerform) .tag{display:inline-block;vertical-align:middle;line-height:1.45;padding:1px 8px;white-space:nowrap}
+:is(#appform,#partnerform) .hint{font-size:14px;line-height:1.5;margin:-4px 0 12px}
+:is(#appform,#partnerform) .hint:empty{display:none}
+:is(#appform,#partnerform) .q>:is(.chips,.err,.count,.otherin,.ctl,input:not(.vh),textarea,select){margin-left:0;width:100%}
+:is(#appform,#partnerform) :is(input[type=text],input[type=email],input[type=tel],input[type=date],select,textarea){
+ display:block;min-width:0;width:100%;height:50px;padding:0 20px;border:1px solid var(--fline);border-radius:25px;
+ background:transparent;color:var(--ink);font:500 16px/1.45 Inter,system-ui,sans-serif;transition:border-color .2s;box-sizing:border-box
+}
+:is(#appform,#partnerform) [hidden]{display:none!important}
+:is(#appform,#partnerform) select{appearance:none;padding-right:44px;text-overflow:ellipsis;background:linear-gradient(45deg,transparent 44%,currentColor 45% 60%,transparent 61%) right 24px center/6px 6px no-repeat,linear-gradient(-45deg,transparent 44%,currentColor 45% 60%,transparent 61%) right 19px center/6px 6px no-repeat}
+:is(#appform,#partnerform) option{background:var(--bg);color:var(--ink)}
+:is(#appform,#partnerform) .q textarea{min-height:126px;height:auto;padding:14px 20px;border-radius:20px}
+:is(#appform,#partnerform) :is(input,textarea)::placeholder{color:#928f99}
+:is(#appform,#partnerform) :is(input,select,textarea):focus-visible,:is(#appform,#partnerform) .chip input:focus-visible+span,:is(#appform,#partnerform) .q:focus-within>.drop{outline:2px solid var(--pink);outline-offset:3px}
+:is(#appform,#partnerform) .bad :is(input,textarea,select,.drop){border-color:var(--err)}
+:is(#appform,#partnerform) .chips{gap:10px}
+:is(#appform,#partnerform) .chip>span,:is(#appform,#partnerform) .more{border-radius:24px;min-height:46px;font:500 15px/1.4 Inter,system-ui,sans-serif}
+:is(#appform,#partnerform) .chip:hover>span,:is(#appform,#partnerform) :is(.more,.drop):hover{border-color:var(--pink)}
+:is(#appform,#partnerform) .chip input:checked+span{background:var(--pink);border-color:var(--pink);color:var(--bg)}
+:is(#appform,#partnerform) .check{gap:12px;line-height:1.55;padding-block:18px}
+:is(#appform,#partnerform) .check input{accent-color:var(--pink)}
+:is(#appform,#partnerform) :is(.prompt,.box,.drop){border-radius:20px;background:transparent}
+:is(#appform,#partnerform) .prompt{padding:0;border:0}
+:is(#appform,#partnerform) [data-q=prompts] .two{grid-template-columns:minmax(0,1fr)}
+:is(#appform,#partnerform) .drop{height:auto;gap:14px;padding:14px}
+:is(#appform,#partnerform) .drop .hint{margin:0;font-size:13px}
+:is(#appform,#partnerform) .pv{border-radius:12px;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+:is(#appform,#partnerform) .pv img{min-width:0;min-height:0;max-width:100%}
+:is(#appform,#partnerform) .actions{padding:22px var(--edge);display:grid;grid-template-columns:1fr auto 1fr;gap:10px}
+:is(#appform,#partnerform) .actions .btn{min-height:50px;padding:0 26px;border-radius:99px;white-space:nowrap}
+:is(#appform,#partnerform) #next{justify-self:end;background:var(--pink);border:1px solid var(--pink);color:var(--bg)}
+:is(#appform,#partnerform) #next:is(:hover,:focus-visible){background:var(--ink);border-color:var(--ink)}
+:is(#appform,#partnerform) .actions .btn:before,:is(#appform,#partnerform) .actions .btn:after{display:none}
+@media(max-width:700px){
+ :is(#appform,#partnerform){--edge:0px}
+ :is(#appform,#partnerform) .panel{padding-block:30px}
+ :is(#appform,#partnerform) .fields{gap:24px;margin-top:26px}
+ :is(#appform,#partnerform) .chips.grid3,:is(#appform,#partnerform) .chips.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :is(#appform,#partnerform) .chip>span{padding:9px 13px;font-size:14px}
+ :is(#appform,#partnerform) .actions{grid-template-columns:1fr 1fr;gap:14px}
+ :is(#appform,#partnerform) .progress{grid-area:1/1/2/-1}
+ :is(#appform,#partnerform) .actions .btn{width:100%;padding-inline:8px;font-size:16px}
+ :is(#appform,#partnerform) .left:has([hidden]){display:none}
+ :is(#appform,#partnerform) .left:has([hidden])~#next{grid-column:1/-1}
+}
+@media(max-width:420px){
+ :is(#appform,#partnerform) .chips.grid3,:is(#appform,#partnerform) .chips.grid2{display:flex}
+ :is(#appform,#partnerform) .drop .pv{width:76px}
+ :is(#appform,#partnerform) .drop{padding:10px;gap:10px}
+}
+:is(#appform,#partnerform) .q:has(input.vh){position:relative}
+:is(#appform,#partnerform) input.vh{position:absolute;inset:0 auto auto 0;width:1px;height:1px;padding:0;margin:0;clip-path:inset(50%)}
+:is(#appform,#partnerform) .q:focus-within>.more{outline:2px solid var(--pink);outline-offset:3px}
+
+/* Application overview */
+body[data-page=apply] .edition .facts>span{display:grid;place-items:center;background:var(--pink);color:var(--bg);border:0;padding:8px 16px;min-height:38px;font:400 16px/1.2 Anton,AuraChinese,system-ui,sans-serif;text-transform:uppercase}
+:root[data-lang=zh] body[data-page=apply] .edition .facts>span{font-family:AuraChinese,system-ui,sans-serif;font-weight:900}
+@media(max-width:720px){
+ body[data-page=apply] .edition .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;max-width:390px;margin-inline:auto}
+ body[data-page=apply] .edition .facts>span{font-size:clamp(12px,3.65vw,15px);padding-inline:4px}
+}
+
+
+#partnerform{padding:0 var(--edge)}
+#partnerform .fields{margin-top:0}
+#partnerform .partner-submit{margin-top:32px}
+#partnerform .partner-submit button{width:100%;min-height:50px;border:1px solid var(--pink);background:var(--pink);color:var(--bg);border-radius:99px}
+#partnerform .partner-submit button:is(:hover,:focus-visible){background:var(--ink);border-color:var(--ink)}
+@media(max-width:700px){#partnerform .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #partnerform .chip>span{justify-content:center}}
+
+#appform .panel{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ [data-form-entry=waiting]:not(:focus-within){opacity:0}
+ [data-form-entry=visible]:not(:focus-within){animation:form-arrive .62s var(--ease) var(--row-delay) backwards}
+ @keyframes form-arrive{
+  from{opacity:0;translate:0 22px}
+  to{opacity:1;translate:0 0}
+ }
+}
