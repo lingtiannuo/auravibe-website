@@ -1,4 +1,4 @@
-function installSectionWheel({getStops,endOnly=false,shouldRevealFooter=()=>false}){
+function installSectionWheel({getStops,endOnly=false,footerStart=()=>null}){
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let wheelFrame=0,wheelTarget=0,wheelY=0,wheelPosition=0,wheelTime=0;
 let wheelStop=null,wheelStopPauses=false,holdUntil=0;
@@ -46,13 +46,18 @@ addEventListener('wheel',event=>{
   wheelStop=null;
   holdUntil=0;
  }
+ // A second downward gesture can continue through the last snap and its hold.
+ const start=down?footerStart():null;
+ const revealFooter=start!==null&&start>0&&limit>start&&
+  (scrollY>=start-2||(wheelStop!==null&&Math.abs(wheelStop-start)<=2&&scrollY>=start-48));
+ if(revealFooter){wheelStop=null;holdUntil=0;}
  if(down&&now<holdUntil)return;
  if(!wheelFrame||Math.abs(scrollY-wheelY)>1)wheelTarget=scrollY;
  if(wheelFrame&&Math.sign(wheelTarget-scrollY)!==Math.sign(event.deltaY))wheelTarget=scrollY;
- const revealFooter=down&&wheelStop===null&&shouldRevealFooter();
+
  wheelTarget=revealFooter?limit:Math.min(limit,Math.max(0,wheelTarget+event.deltaY*unit));
  if(wheelStop!==null&&(down?wheelStop<scrollY-1:wheelStop>scrollY+1))wheelStop=null;
- if(wheelStop===null&&(!endOnly||down)){
+ if(!revealFooter&&wheelStop===null&&(!endOnly||down)){
    const {stops, edges}=getStops();
    const boundaries=edges.concat(stops).filter(top=>top>=0&&top<=limit).sort((a,b)=>down?a-b:b-a);
    const reach=endOnly?0:Math.min(64,innerHeight*.06);
@@ -216,7 +221,7 @@ const resetPageWheel=installSectionWheel({getStops(){
  const points=sectionEnds();
  if(closingSections)points.stops.push(Math.round(scrollY+closingSections.getBoundingClientRect().top));
  return points;
-},endOnly:true,shouldRevealFooter:()=>desktopClosing.matches&&closingSections&&Math.abs(closingSections.getBoundingClientRect().top)<=1});
+},endOnly:true,footerStart:()=>desktopClosing.matches&&closingSections?Math.round(scrollY+closingSections.getBoundingClientRect().top):null});
 addEventListener('resize',resetPageWheel);
 document.querySelector('main')?.addEventListener('toggle',resetPageWheel,true);
 if (window.ResizeObserver) {

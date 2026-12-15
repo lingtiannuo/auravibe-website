@@ -32,11 +32,9 @@
 <script>
 const isHomeReload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
 const returnedByLogo = !isHomeReload && location.hash === '#home';
-if (isHomeReload || returnedByLogo) {
- if (isHomeReload) history.scrollRestoration = 'manual';
+if (returnedByLogo) {
  history.replaceState(history.state, '', '#hero');
  window.scrollTo({top:0,behavior:'instant'});
- if (isHomeReload) window.addEventListener('pageshow', () => window.scrollTo({top:0,behavior:'instant'}), {once:true});
 }
 if ('ready' !== 'ready' && location.protocol === 'file:') {
  location.replace('../outputs/AuraVibe-Fullscreen-Hero.html' + location.search + (location.hash || '#hero'));
@@ -97,12 +95,12 @@ html[lang="zh-CN"] .upcoming h2,html[lang="zh-CN"] .story-back{font-family:AuraC
  .story-carousel{translate:0 calc(28px + var(--story-parallax,0px))}
 }
 .cover,.fluid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.cover{object-fit:cover;object-position:50% 52%;filter:url(#photo-sharpen)}
-.fluid{display:block}
+.cover{object-fit:cover;object-position:50% 52%;filter:brightness(.76)}
+.fluid{display:block;pointer-events:none}
 .cover,.fluid{translate:0 var(--photo-y,0px)}
 .rails{translate:0 var(--rails-y,0px)}
 .hero-copy{translate:0 var(--copy-y,0px)}
-.bright-source{display:none}
+
 .reveal-defs{width:0;height:0;position:absolute;overflow:hidden}
 .rails{position:absolute;z-index:1;inset:0;overflow:hidden;pointer-events:none}
 .rail{position:absolute;inset:0;--period:149.93895dvh;--travel:calc(-1 * var(--period));animation:roll var(--cycle,54s) linear infinite}
@@ -209,14 +207,22 @@ h1 b{display:block;font-weight:inherit}
 .menu ul.inline{display:flex;gap:4px;justify-content:center}
 .flip{display:inline-grid;padding:2px 12px;border-radius:99px;min-height:36px;place-items:center;transition:background .4s var(--ease),color .36s;font:26px/1.14 Anton,sans-serif;text-transform:uppercase}
 .inline .flip{font-size:22px;padding-inline:7px;min-height:33px}
-.flip:is(:hover,:focus-visible){background:var(--pink);color:var(--black)}
+.flip:is(:hover,:focus-visible,:active){background:var(--pink);color:var(--black)}
 .flip-mask{display:block;overflow:hidden;height:1.14em;perspective:190px}
 .flip-roll{display:grid;transition:transform .63s var(--ease);transform-style:preserve-3d}
 .flip-roll span{display:block;height:1.14em;transform-origin:center bottom;transition:transform .63s var(--ease)}
 .flip-roll span+span{transform:rotateX(-65deg);transform-origin:center top}
-.flip:is(:hover,:focus-visible) .flip-roll{transform:translateY(-50%)}
-.flip:is(:hover,:focus-visible) .flip-roll span:first-child{transform:rotateX(65deg)}
-.flip:is(:hover,:focus-visible) .flip-roll span+span{transform:none}
+.flip:is(:hover,:focus-visible,:active) .flip-roll{transform:translateY(-50%)}
+.flip:is(:hover,:focus-visible,:active) .flip-roll span:first-child{transform:rotateX(65deg)}
+.flip:is(:hover,:focus-visible,:active) .flip-roll span+span{transform:none}
+@media(hover:none),(pointer:coarse){
+ .nav .flip{ -webkit-tap-highlight-color:transparent }
+ .nav .flip:is(:hover,:active,:focus-visible),.nav .flip:is(:hover,:active,:focus-visible) .flip-roll span,.nav .lang-target{
+  color:#000;-webkit-text-fill-color:#000
+ }
+ .nav .lang:is(:hover,:focus-visible,:active) .lang-target{opacity:1;transform:none}
+ .nav .flip:is(:hover,:active,:focus-visible){transition:background .4s var(--ease);background:var(--pink)}
+}
 .social{display:flex;align-items:center;gap:12px}
 .social .social-icon{display:grid;place-items:center;width:18px;height:18px;border:1px solid #fff}
 .social .rednote{width:20px;height:20px;border:0}
@@ -241,7 +247,7 @@ html[lang="zh-CN"] .inline .flip{font-size:18px}
  .menu{max-height:calc(100dvh - 86px);overflow-y:auto;overscroll-behavior:contain}
  .hero-copy p{font-size:11px}
  .hero .rails{display:none}
- .cover{object-position:56% 50%}
+ .cover{object-position:49% 50%}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation:none!important;transition:none!important}
@@ -742,6 +748,7 @@ html[lang="zh-CN"] .inline .flip{font-size:18px}
  :root{--mobile-heading-size:clamp(34px,11vw,66px)}
  html{scrollbar-gutter:auto;overscroll-behavior-y:none;background:var(--black)}
  body{background:transparent}
+ .hero{height:100svh}
  .hero[data-covered] .rail{animation-play-state:paused}
  .nav-backdrop{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background 1.05s ease-in-out}
  .nav[data-open="true"] .nav-backdrop{background:rgb(10 10 13 / .7)}
@@ -760,9 +767,7 @@ html[lang="zh-CN"] .inline .flip{font-size:18px}
 </style></head><body>
 <main class="home">
 <section class="hero" id="hero" aria-labelledby="headline">
- <img class="cover" src="assets/1cd208e3d3c03133c394.webp" alt="" fetchpriority="high">
- <svg class="reveal-defs" aria-hidden="true"><defs><filter id="photo-sharpen" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -.07 0 -.07 1.28 -.07 0 -.07 0" edgeMode="duplicate" preserveAlpha="true"/></filter></defs></svg>
- <img class="bright-source" src="assets/ccc73cbef938105b2be4.webp" alt="">
+ <video class="cover" aria-hidden="true" muted playsinline preload="auto" disablepictureinpicture data-fallback="assets/69f0794eb83eb9d3c7a2.jpg" src="assets/5c0528a735babca32be3.webm"></video>
  <canvas class="fluid" aria-hidden="true"></canvas>
  <div class="rails" aria-hidden="true"><div class="rail left" style="--edge:0.9433962264150942vw;--small-edge:5px;--cycle:65s"><img loading="lazy" alt="" src="assets/a9a4337076393243b04f.webp" style="--y:20.59748427672956dvh;--w:5.89622641509434vw;--ratio:75/95"><img loading="lazy" alt="" src="assets/48d2c81b473956a061e5.webp" style="--y:76.72955974842768dvh;--w:5.89622641509434vw;--ratio:75/95"></div><div class="rail left" style="--edge:6.839622641509433vw;--small-edge:42px;--cycle:84.16666666666667s"><img loading="lazy" alt="" src="assets/14c3f9b75670fd92d66d.webp" style="--y:37.10691823899371dvh;--w:4.8742138364779874vw;--ratio:62/79"><img loading="lazy" alt="" src="assets/ad9373a719fd76f49c75.webp" style="--y:98.58490566037736dvh;--w:4.8742138364779874vw;--ratio:62/79"></div><div class="rail right" style="--edge:6.761006289308176vw;--small-edge:42px;--cycle:88.33333333333334s"><img loading="lazy" alt="" src="assets/6625df4d158ad6285f9d.webp" style="--y:31.289308176100626dvh;--w:4.8742138364779874vw;--ratio:62/79"><img loading="lazy" alt="" src="assets/5b4662fc4a6bc9222dc5.webp" style="--y:92.76729559748428dvh;--w:4.8742138364779874vw;--ratio:62/79"></div><div class="rail right" style="--edge:0.8647798742138364vw;--small-edge:5px;--cycle:68.33333333333334s"><img loading="lazy" alt="" src="assets/621cb9f2f2f586f362db.webp" style="--y:11.477987421383647dvh;--w:5.89622641509434vw;--ratio:75/95"><img loading="lazy" alt="" src="assets/0526434a6e98a9c9b4c4.webp" style="--y:67.61006289308176dvh;--w:5.89622641509434vw;--ratio:75/95"></div></div>
  <div class="hero-copy">
@@ -1044,6 +1049,7 @@ const swap=document.querySelector('.hero-swap'),message=document.querySelector('
 const mobileHero=matchMedia('(max-width:700px) and (pointer:coarse)');
 let suppressRevealFocus=false;
 function showIntroCopy(open){
+ if(swap.dataset.show===String(open))return;
  swap.dataset.show=String(open);message.inert=!open;revealButton.setAttribute('aria-expanded',String(open));
 }
 swap.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')showIntroCopy(true);});
@@ -1061,7 +1067,7 @@ hero.addEventListener('touchstart',event=>{
   event.touches.length===1&&!event.target.closest('.nav,.intro,a')?{x:touch.clientX,y:touch.clientY,revealed:false}:null;
 },{passive:true});
 hero.addEventListener('touchmove',event=>{
- if(!heroSwipe||event.touches.length!==1||!event.cancelable)return;
+ if(!heroSwipe||event.touches.length!==1)return;
  const touch=event.touches[0];
  const dy=heroSwipe.y-touch.clientY;
  if(!heroSwipe.revealed&&Math.abs(touch.clientX-heroSwipe.x)>Math.max(8,Math.abs(dy))){
@@ -1069,28 +1075,44 @@ hero.addEventListener('touchmove',event=>{
   return;
  }
  if(dy<=0&&!heroSwipe.revealed)return;
- event.preventDefault();
  if(dy>=12&&!heroSwipe.revealed){
   heroSwipe.revealed=true;
   showIntroCopy(true);
  }
-},{passive:false});
-for(const type of ['touchend','touchcancel'])hero.addEventListener(type,()=>{heroSwipe=null;},{passive:true});
-addEventListener('scroll',()=>{
- if(mobileHero.matches&&scrollY>=hero.offsetHeight)showIntroCopy(false);
 },{passive:true});
+for(const type of ['touchend','touchcancel'])hero.addEventListener(type,()=>{heroSwipe=null;},{passive:true});
+
 swap.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&swap.dataset.show==='true'){
   suppressRevealFocus=true;revealButton.focus();suppressRevealFocus=false;showIntroCopy(false);
  }
 });
+let heroMedia=hero.querySelector('.cover');
+const coverReady=new Promise(resolve=>{
+ const video=heroMedia;
+ let fallback=false;
+ function useJPEG(){
+  if(fallback)return;
+  fallback=true;
+  const img=new Image();
+  img.className='cover';img.alt='';img.fetchPriority='high';
+  img.onload=()=>{video.replaceWith(img);heroMedia=img;resolve();};
+  img.onerror=resolve;
+  img.src=video.dataset.fallback;
+ }
+ if(video.error||!video.canPlayType('video/webm; codecs="vp9"'))return useJPEG();
+ if(video.readyState>=2)return resolve();
+ video.addEventListener('error',useJPEG,{once:true});
+ video.addEventListener('loadeddata',()=>{if(!fallback)resolve()},{once:true});
+ setTimeout(()=>{if(video.readyState<2)useJPEG()},4500);
+});
 const curtain=hero.querySelector('.intro');
 const navigationType=performance.getEntriesByType('navigation')[0]?.type;
 const startsInSection=location.hash!==''&&location.hash!=='#hero';
-if(reduced.matches||returnedByLogo||navigationType==='back_forward'||startsInSection){
+if(isHomeReload||reduced.matches||returnedByLogo||navigationType==='back_forward'||startsInSection){
  curtain.remove();
 }else{
- Promise.race([Promise.all([hero.querySelector('.cover').decode().catch(()=>{}),document.fonts.ready]),new Promise(resolve=>setTimeout(resolve,900))]).then(()=>{
+ Promise.race([Promise.all([coverReady,document.fonts.ready]),new Promise(resolve=>setTimeout(resolve,900))]).then(()=>{
   requestAnimationFrame(()=>hero.classList.add('intro-ready'));
  });
  curtain.addEventListener('animationend',event=>{if(event.target===curtain&&event.animationName==='curtain')curtain.remove();});
@@ -1130,8 +1152,8 @@ let initialLanguage='en';try{if(localStorage.getItem('aura-hero-lang')==='zh')in
 setLanguage(initialLanguage);
 
 const fluid=hero.querySelector('.fluid');
-const bright=hero.querySelector('.bright-source');
-const dark=hero.querySelector('.cover');
+const mediaWidth=()=>heroMedia.videoWidth||heroMedia.naturalWidth||0;
+const mediaHeight=()=>heroMedia.videoHeight||heroMedia.naturalHeight||0;
 const render=fluid.getContext('2d',{alpha:true});
 const mask=document.createElement('canvas');
 const maskContext=mask.getContext('2d');
@@ -1139,6 +1161,7 @@ let cols,rows,scaleX,scaleY,fit,ink,flowX,flowY,nextInk,nextX,nextY,pixels;
 let frame=0,lastFrame=0,lastInput=0,previous=null,target=null;
 const clamp=(value,low,high)=>Math.max(low,Math.min(high,value));
 function resetFluid(){
+ if(mobileHero.matches){if(frame)clearTrail();return;}
  const width=hero.clientWidth,height=hero.clientHeight;
  const deviceScale=Math.min(devicePixelRatio||1,1.2,2560/width);
  fluid.width=Math.max(1,Math.round(width*deviceScale));
@@ -1150,9 +1173,9 @@ function resetFluid(){
  [ink,flowX,flowY,nextInk,nextX,nextY]=Array.from({length:6},()=>new Float32Array(cols*rows));
  pixels=maskContext.createImageData(cols,rows);
  pixels.data.fill(255);
- const [ox,oy]=getComputedStyle(dark).objectPosition.split(' ').map(n=>parseFloat(n)/100);
- const ratio=Math.max(fluid.width/(bright.naturalWidth||1),fluid.height/(bright.naturalHeight||1));
- const w=(bright.naturalWidth||1)*ratio,h=(bright.naturalHeight||1)*ratio;
+ const [ox,oy]=getComputedStyle(heroMedia).objectPosition.split(' ').map(n=>parseFloat(n)/100);
+ const ratio=Math.max(fluid.width/(mediaWidth()||1),fluid.height/(mediaHeight()||1));
+ const w=(mediaWidth()||1)*ratio,h=(mediaHeight()||1)*ratio;
  fit=[(fluid.width-w)*ox,(fluid.height-h)*oy,w,h];
  previous=target=null;
 }
@@ -1196,7 +1219,8 @@ function drawFluid(time){
  const dt=lastFrame?clamp((time-lastFrame)/16.67,.45,2.2):1;
  lastFrame=time;
  if(time-lastInput>1750){
-  render.clearRect(0,0,fluid.width,fluid.height);ink.fill(0);flowX.fill(0);flowY.fill(0);
+  render.clearRect(0,0,fluid.width,fluid.height);if(!ink)return;
+ ink.fill(0);flowX.fill(0);flowY.fill(0);
   frame=0;lastFrame=0;return;
  }
  if(previous&&target){
@@ -1212,8 +1236,8 @@ function drawFluid(time){
  advance(dt);
  maskContext.putImageData(pixels,0,0);
  render.clearRect(0,0,fluid.width,fluid.height);
- if(bright.complete&&bright.naturalWidth){
-  render.drawImage(bright,...fit);
+ if(mediaWidth()&&fit){
+  render.drawImage(heroMedia,...fit);
   render.globalCompositeOperation='destination-in';
   render.drawImage(mask,0,0,fluid.width,fluid.height);
   render.globalCompositeOperation='source-over';
@@ -1229,8 +1253,8 @@ function clearTrail(){
  render.clearRect(0,0,fluid.width,fluid.height);
 }
 function mark(e,touch=false){
- if(!hero.classList.contains('intro-ready')||nav.contains(e.target)||swap.contains(e.target)||e.target.closest('.rail img')){previous=target=null;return;}
- if(!bright.complete||!bright.naturalWidth)return;
+ if(hero.querySelector('.intro')||nav.contains(e.target)||swap.contains(e.target)||e.target.closest('.rail img')){previous=target=null;return;}
+ if(!mediaWidth()||!fit)return;
  const x=e.clientX*scaleX,y=(e.clientY-fluid.getBoundingClientRect().top)*scaleY,now=performance.now();
  if(target&&Math.hypot(x-target.x,y-target.y)<.16&&frame&&!touch)return;
  if(!previous||!frame||touch){previous={x,y};stir(x,y,0,0,brushRadius(),touch);}
@@ -1239,10 +1263,11 @@ function mark(e,touch=false){
  if(!frame)frame=requestAnimationFrame(drawFluid);
 }
 resetFluid();
-bright.addEventListener('load',resetFluid);
+mobileHero.addEventListener("change",resetFluid);
+coverReady.then(resetFluid);
 new ResizeObserver(resetFluid).observe(hero);
 swap.addEventListener('pointerenter',clearTrail);
-hero.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&mouse.matches)mark(e);});
+hero.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&mouse.matches&&!mobileHero.matches)mark(e);});
 hero.addEventListener('pointerleave',()=>{previous=target=null;});
 hero.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&!mobileHero.matches)mark(e,true);});
 
@@ -1450,11 +1475,14 @@ updateTouchFormats();
 const meetPreview=document.querySelector('.meet-preview');
 const meetPhotos=[...meetPreview.querySelectorAll('.meet-image')];
 function updateMeetParallax(){
- if(reduced.matches||meetPreview.getBoundingClientRect().top>=innerHeight)return;
+ if(reduced.matches)return;
+ const bounds=meetPreview.getBoundingClientRect();
+ if(bounds.top>=innerHeight||bounds.bottom<=0)return;
  const amplitude=innerWidth<=640?4:6.5;
  const frames=meetPhotos.map(frame=>frame.getBoundingClientRect());
  meetPhotos.forEach((frame,index)=>{
   const {top,height}=frames[index];
+  if(top>innerHeight+60||top+height< -60)return;
   const progress=clamp((innerHeight-top)/(innerHeight+height),0,1);
   frame.style.setProperty('--meet-photo-y',`${((.5-progress)*2*amplitude).toFixed(2)}%`);
   frame.style.setProperty('--meet-photo-opacity',clamp((innerHeight-top)/(Math.min(innerHeight,height)*.27),0,1).toFixed(3));
@@ -1487,31 +1515,6 @@ const rulesSection=document.querySelector('.house-rules');
 const rulesIntro=rulesSection.querySelector('.rules-intro');
 const rulesBody=rulesSection.querySelector('.rules-body');
 const touchRules=matchMedia('(hover:none) and (max-width:750px)');
-let rulesSwipe=null,rulesHeld=false;
-rulesSection.addEventListener('touchstart',event=>{
- const touch=event.touches[0];
- const top=rulesSection.getBoundingClientRect().top;
- rulesSwipe=touchRules.matches&&!reduced.matches&&event.touches.length===1&&Math.abs(top)<=24
-  ? {x:touch.clientX,y:touch.clientY,accepted:false}:null;
-},{passive:true});
-rulesSection.addEventListener('touchmove',event=>{
- if(!rulesSwipe||event.touches.length!==1||!event.cancelable)return;
- const touch=event.touches[0];
- const dy=rulesSwipe.y-touch.clientY;
- if(!rulesSwipe.accepted&&(dy<0||Math.abs(touch.clientX-rulesSwipe.x)>Math.max(8,dy))){
-  rulesSwipe=null;
-  return;
- }
- event.preventDefault();
- if(dy>=16)rulesSwipe.accepted=true;
-},{passive:false});
-rulesSection.addEventListener('touchend',()=>{
- const advance=rulesSwipe?.accepted&&rulesHeld;
- if(rulesSwipe?.accepted)rulesHeld=!rulesHeld;
- rulesSwipe=null;
- if(advance)scrollTo({top:scrollY+rulesBody.getBoundingClientRect().top,behavior:'smooth'});
-},{passive:true});
-rulesSection.addEventListener('touchcancel',()=>{rulesSwipe=null;},{passive:true});
 rulesBody.addEventListener('click',event=>{
  const label=event.target.closest('.rule-label');
  if(!touchRules.matches||!label)return;
@@ -1533,7 +1536,7 @@ if(!reduced.matches){
 function updateRulesReveal(){
  if(reduced.matches)return;
  const {top,height}=rulesBody.getBoundingClientRect();
- if(Math.abs(rulesSection.getBoundingClientRect().top)>24)rulesHeld=false;
+
  const progress=clamp((innerHeight-top)/Math.min(innerHeight,height),0,1);
  rulesSection.style.setProperty('--rules-cover',`${(1-progress)*100}%`);
  rulesSection.style.setProperty('--rules-title-y',`${-Math.min(24,innerHeight*.04)*progress}px`);
@@ -1568,7 +1571,8 @@ function partnerStopPosition(){
 function updatePartnerReel(){
  const bounds=partnerReel.getBoundingClientRect();
  const visible=bounds.top<innerHeight&&bounds.bottom>0;
- if(bounds.bottom>0 && (bounds.top<innerHeight*3.5 || (partnerMobileViewport.matches && scrollY>innerHeight*.55))) warmReel();
+ if(visible)warmReel();
+ if(!visible&&!partnerWasVisible&&partnerLastFrame===undefined)return;
  if(visible!==partnerWasVisible){
   partnerWasVisible=visible;
   if(visible&&!reduced.matches)partnerVideo.play().catch(()=>{});
@@ -1620,8 +1624,8 @@ function updatePartnerReel(){
  partnerStage.style.setProperty('--partner-detail-y',`${(1-timed(.34,.51))*20}px`);
  partnerStage.style.setProperty('--partner-button-opacity',buttonFade);
  partnerStage.toggleAttribute('data-show-details',detailFade>0||buttonFade>0);
- partnerAction.setAttribute('aria-hidden',String(buttonFade<=.05));
- partnerAction.tabIndex=buttonFade>.05?0:-1;
+ if(partnerAction.getAttribute('aria-hidden')!==String(buttonFade<=.05))partnerAction.setAttribute('aria-hidden',String(buttonFade<=.05));
+ if(partnerAction.tabIndex!==(buttonFade>.05?0:-1))partnerAction.tabIndex=buttonFade>.05?0:-1;
  partnerReel.toggleAttribute('data-clean',clean);
 }
 reduced.addEventListener('change',()=>{
@@ -1640,7 +1644,7 @@ if('IntersectionObserver' in window&&!reduced.matches){
  },{threshold:.18});
  questionsEntry.observe(questions);
 }
-function installSectionWheel({getStops,endOnly=false,shouldRevealFooter=()=>false}){
+function installSectionWheel({getStops,endOnly=false,footerStart=()=>null}){
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let wheelFrame=0,wheelTarget=0,wheelY=0,wheelPosition=0,wheelTime=0;
 let wheelStop=null,wheelStopPauses=false,holdUntil=0;
@@ -1688,13 +1692,18 @@ addEventListener('wheel',event=>{
   wheelStop=null;
   holdUntil=0;
  }
+ // A second downward gesture can continue through the last snap and its hold.
+ const start=down?footerStart():null;
+ const revealFooter=start!==null&&start>0&&limit>start&&
+  (scrollY>=start-2||(wheelStop!==null&&Math.abs(wheelStop-start)<=2&&scrollY>=start-48));
+ if(revealFooter){wheelStop=null;holdUntil=0;}
  if(down&&now<holdUntil)return;
  if(!wheelFrame||Math.abs(scrollY-wheelY)>1)wheelTarget=scrollY;
  if(wheelFrame&&Math.sign(wheelTarget-scrollY)!==Math.sign(event.deltaY))wheelTarget=scrollY;
- const revealFooter=down&&wheelStop===null&&shouldRevealFooter();
+
  wheelTarget=revealFooter?limit:Math.min(limit,Math.max(0,wheelTarget+event.deltaY*unit));
  if(wheelStop!==null&&(down?wheelStop<scrollY-1:wheelStop>scrollY+1))wheelStop=null;
- if(wheelStop===null&&(!endOnly||down)){
+ if(!revealFooter&&wheelStop===null&&(!endOnly||down)){
    const {stops, edges}=getStops();
    const boundaries=edges.concat(stops).filter(top=>top>=0&&top<=limit).sort((a,b)=>down?a-b:b-a);
    const reach=endOnly?0:Math.min(64,innerHeight*.06);
@@ -1816,14 +1825,30 @@ carousel.addEventListener('keydown',e=>{
 });
 let sectionFrame=0;
 let previousTravel,previousStoryOffset,previousApplicationProgress,previousFooterProgress;
+// Pre-activate nearby sections and pause off-screen effects on phones.
+const nearSections=new Set();
+const nearby=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  if(entry.isIntersecting)nearSections.add(entry.target);
+  else nearSections.delete(entry.target);
+ }
+ if(!sectionFrame)sectionFrame=requestAnimationFrame(updateSection);
+},{rootMargin:'180px 0px'});
+for(const section of [how,eventsPreview,meetPreview,rulesSection,partnerReel,closingSections])nearby.observe(section);
+const reelBufferObserver=new IntersectionObserver(entries=>{
+ if(entries.some(e=>e.isIntersecting)){warmReel();reelBufferObserver.disconnect()}
+},{rootMargin:'200% 0px'});
+reelBufferObserver.observe(partnerReel);
 function updateSection(){
  sectionFrame=0;
  const top=panel.getBoundingClientRect().top;
- nav.dataset.onBlack=String(top<=nav.offsetTop+26);
+ const onBlack=String(top<=nav.offsetTop+26);
+ if(nav.dataset.onBlack!==onBlack)nav.dataset.onBlack=onBlack;
  const height=hero.offsetHeight;
  const travel=reduced.matches?0:clamp(height-top,0,height);
  if(compactStory.matches){
   hero.toggleAttribute('data-covered',top<=0);
+  if(top<=0&&swap.dataset.show==='true')showIntroCopy(false);
  }
  if(compactStory.matches){
   const offset=reduced.matches?0:clamp((innerHeight*.16-top)*.11,0,36);
@@ -1838,11 +1863,13 @@ function updateSection(){
   hero.style.setProperty('--copy-y',`${-travel*.43}px`);
   previousTravel=travel;
  }
- updateHow();
- updateEventParallax();
- updateMeetParallax();
- updateRulesReveal();
- updatePartnerReel();
+ const all=!compactStory.matches;
+ if(all||nearSections.has(how))updateHow();
+ if(all||nearSections.has(eventsPreview))updateEventParallax();
+ if(all||nearSections.has(meetPreview))updateMeetParallax();
+ if(all||nearSections.has(rulesSection))updateRulesReveal();
+ if(all||nearSections.has(partnerReel)||partnerWasVisible)updatePartnerReel();
+ if(!all&&!nearSections.has(closingSections))return;
  const applicationTop=applicationSection.getBoundingClientRect().top;
  if(desktopClosing.matches){
   const closingTop=closingSections.getBoundingClientRect().top;
@@ -1873,7 +1900,7 @@ const resetHomeWheel=installSectionWheel({
    stops:[panel.offsetTop,how.offsetTop,formatsEnd,rulesSection.offsetTop,rulesSection.offsetTop+rulesBody.offsetTop,partnerStopPosition(),questions.offsetTop,applicationStart()]
   };
  },
- shouldRevealFooter:()=>desktopClosing.matches&&Math.abs(scrollY-applicationStart())<=1
+ footerStart:()=>desktopClosing.matches?applicationStart():null
 });
 for(const link of document.querySelectorAll('.nav .logo,.site-footer a[href="#hero"]'))link.addEventListener('click',event=>{
  if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;

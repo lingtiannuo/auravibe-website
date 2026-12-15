@@ -92,3 +92,8 @@ body[data-page=apply] .edition .facts>span{display:grid;place-items:center;backg
   to{opacity:1;translate:0 0}
  }
 }
+:is(#appform,#partnerform) .draft-status{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:42px;gap:4px 12px;color:#b4b1ba;font:500 13px/1.45 Inter,system-ui,sans-serif}
+#appform .draft-status{padding:12px var(--edge) 0}
+#partnerform .draft-status{margin-bottom:16px}
+.draft-status button{border:0;background:none;color:var(--pink);font:inherit;padding:10px 0;cursor:pointer}
+.draft-status button:hover{text-decoration:underline}

@@ -205,14 +205,22 @@
 .menu ul.inline{display:flex;gap:4px;justify-content:center}
 .flip{display:inline-grid;padding:2px 12px;border-radius:99px;min-height:36px;place-items:center;transition:background .4s var(--ease),color .36s;font:26px/1.14 Anton,sans-serif;text-transform:uppercase}
 .inline .flip{font-size:22px;padding-inline:7px;min-height:33px}
-.flip:is(:hover,:focus-visible){background:var(--pink);color:var(--black)}
+.flip:is(:hover,:focus-visible,:active){background:var(--pink);color:var(--black)}
 .flip-mask{display:block;overflow:hidden;height:1.14em;perspective:190px}
 .flip-roll{display:grid;transition:transform .63s var(--ease);transform-style:preserve-3d}
 .flip-roll span{display:block;height:1.14em;transform-origin:center bottom;transition:transform .63s var(--ease)}
 .flip-roll span+span{transform:rotateX(-65deg);transform-origin:center top}
-.flip:is(:hover,:focus-visible) .flip-roll{transform:translateY(-50%)}
-.flip:is(:hover,:focus-visible) .flip-roll span:first-child{transform:rotateX(65deg)}
-.flip:is(:hover,:focus-visible) .flip-roll span+span{transform:none}
+.flip:is(:hover,:focus-visible,:active) .flip-roll{transform:translateY(-50%)}
+.flip:is(:hover,:focus-visible,:active) .flip-roll span:first-child{transform:rotateX(65deg)}
+.flip:is(:hover,:focus-visible,:active) .flip-roll span+span{transform:none}
+@media(hover:none),(pointer:coarse){
+ .subpage-nav .flip{ -webkit-tap-highlight-color:transparent }
+ .subpage-nav .flip:is(:hover,:active,:focus-visible),.subpage-nav .flip:is(:hover,:active,:focus-visible) .flip-roll span,.subpage-nav .lang-target{
+  color:#000;-webkit-text-fill-color:#000
+ }
+ .subpage-nav .subpage-lang:is(:hover,:focus-visible,:active) .lang-target{opacity:1;transform:none}
+ .subpage-nav .flip:is(:hover,:active,:focus-visible){transition:background .4s var(--ease);background:var(--pink)}
+}
 .subpage-social{display:flex;align-items:center;gap:12px}
 .subpage-social .social-icon{display:grid;place-items:center;width:18px;height:18px;border:1px solid #fff}
 .subpage-social .rednote{width:20px;height:20px;border:0}
@@ -242,7 +250,7 @@
 .aura-subpage .subpage-nav p{margin:0}
 .aura-subpage .subpage-nav section{padding:0}
 .aura-subpage .subpage-nav button{cursor:pointer}
-.aura-subpage .subpage-nav .flip[aria-current=page]:not(:hover,:focus-visible){color:var(--pink)}
+.aura-subpage .subpage-nav .flip[aria-current=page]:not(:hover,:focus-visible,:active){color:var(--pink)}
 :root[data-lang=zh] .aura-subpage .subpage-nav .flip{font:900 22px/1.14 system-ui,sans-serif}
 :root[data-lang=zh] .aura-subpage .subpage-nav .inline .flip{font-size:18px}
 @media(prefers-reduced-motion:reduce){

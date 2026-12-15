@@ -249,6 +249,183 @@ function send(payload) {
 }
 
 /* ---------------- application form ---------------- */
+// Runs inside app.js, sharing the existing validation and translation helpers.
+function enableDraft(form,getStep,setStep){
+ const apply=!!getStep, event=apply?new URLSearchParams(location.search).get('event')||'':'';
+ const key='av-draft-v2:'+form.id+':'+event, ttl=86400000;
+ const controls=$$('input,select,textarea',form).filter(x=>x.name);
+ const files=controls.filter(x=>x.type==='file');
+ const bar=document.createElement('div'),status=document.createElement('span'),clear=document.createElement('button');
+ bar.className='draft-status';bar.hidden=true;status.setAttribute('role','status');
+ clear.type='button';bar.append(status,clear);
+ if(apply) $('.ftabs',form).after(bar); else form.prepend(bar);
+ const messages={
+  idle:['Progress saves in this tab.','填写进度会自动保存在当前标签页。'],
+  saved:['Draft saved in this tab','草稿已保存在当前标签页'],
+  restored:['Draft restored','已恢复上次填写的内容'],
+  pending:['Saving photos… Keep this tab open.','正在保存照片，请暂时不要刷新或关闭页面'],
+  missing:['Text saved. Please reselect missing photos before sending.','文字已保存，提交前请重新选择缺失的照片'],
+  failed:['Draft storage unavailable. Keep this page open.','无法保存草稿，请勿刷新或关闭页面'],
+  cleared:['Draft cleared','草稿已清除']
+ };
+ let data={photos:{}},dirty=false,finished=false,restoring=false,started=false,failed=false,photoError=false,pending=0,state='idle';
+ function render(){
+  const zh=root.dataset.lang==='zh';
+  const mode=failed?'failed':pending?'pending':photoError?'missing':state;
+  const message=messages[mode][zh?1:0];
+  if(status.textContent!==message)status.textContent=message;
+  const label=zh?'清除草稿':'Clear draft';
+  if(clear.textContent!==label)clear.textContent=label;
+  clear.hidden=!dirty;
+  bar.hidden=finished;
+ }
+ render();
+ new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-lang']});
+ function persist(){
+  try{sessionStorage.setItem(key,JSON.stringify(data));failed=false}
+  catch{failed=true}
+  render();
+ }
+ function save(){
+  if(finished||restoring)return;
+  dirty=true;data.time=Date.now();data.step=apply?getStep():0;
+  const values={};
+  for(const el of controls){
+   if(el.type==='file')continue;
+   if(el.type==='checkbox'||el.type==='radio'){
+    if(el.checked)(values[el.name]||(values[el.name]=[])).push(el.value);
+   }else values[el.name]=el.value;
+  }
+  data.values=values;state='saved';persist();
+ }
+ // Photo contents are encrypted before IndexedDB. The key never leaves sessionStorage.
+ let dbPromise;
+ function db(){
+  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+   const request=indexedDB.open('av-local-photos',1);
+   request.onupgradeneeded=()=>request.result.createObjectStore('photos');
+   request.onerror=request.onblocked=()=>reject(Error('Photo storage unavailable'));
+   request.onsuccess=()=>{
+    const base=request.result;
+    const cursor=base.transaction('photos','readwrite').objectStore('photos').openCursor();
+    cursor.onsuccess=()=>{const row=cursor.result;if(row){if(row.value.expires<Date.now())row.delete();row.continue()}};
+    resolve(base);
+   };
+  });
+  return dbPromise;
+ }
+ async function record(method,id,value){
+  const base=await db();
+  return new Promise((resolve,reject)=>{
+   const tx=base.transaction('photos',method==='get'?'readonly':'readwrite'),table=tx.objectStore('photos');
+   const req=method==='put'?table.put(value,id):table[method](id);
+   tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error);
+  });
+ }
+ const remove=id=>{if(id)record('delete',id).catch(()=>{})};
+ const bytes=n=>crypto.getRandomValues(new Uint8Array(n));
+ function cipher(secret){return crypto.subtle.importKey('raw',new Uint8Array(secret),'AES-GCM',false,['encrypt','decrypt'])}
+ function photoStatus(name,missing){
+  if(!data.missing)data.missing={};
+  if(missing)data.missing[name]=true;else delete data.missing[name];
+  photoError=Object.keys(data.missing).length>0;
+ }
+ async function cachePhoto(el){
+  const name=el.name,selected=Array.from(el.files);
+  remove(data.photos[name]);delete data.photos[name];photoStatus(name,false);
+  if(!selected.length||check(el.closest('.q'))){save();return}
+  let id;
+  pending++;
+  try{
+   id=Array.from(bytes(16)).join('-');data.photos[name]=id;
+   data.secret=data.secret||Array.from(bytes(32));save();
+   if(failed)throw Error('Missing key storage');
+   const k=await cipher(data.secret);
+   const parts=[];
+   for(const file of selected){
+    const iv=bytes(12),body=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,await file.arrayBuffer());
+    parts.push({iv,body,type:file.type,ext:file.name.split('.').pop().replace(/[^a-z0-9]/ig,'').slice(0,5)});
+   }
+   if(finished||data.photos[name]!==id)return;
+   await record('put',id,{parts,expires:Date.now()+ttl});
+   if(finished||data.photos[name]!==id)remove(id);
+   else {photoStatus(name,false);persist()}
+  }catch{if(data.photos[name]===id){delete data.photos[name];photoStatus(name,true);save()}}
+  finally{pending--;render()}
+ }
+ async function recover(el,id){
+  pending++;render();
+  try{
+   const row=await record('get',id);
+   if(!row||row.expires<Date.now())throw Error('Expired');
+   const k=await cipher(data.secret),dt=new DataTransfer();
+   for(const part of row.parts){
+    const body=await crypto.subtle.decrypt({name:'AES-GCM',iv:part.iv},k,part.body);
+    dt.items.add(new File([body],'photo-'+dt.files.length+'.'+part.ext,{type:part.type}));
+   }
+   if(finished||data.photos[el.name]!==id||el.files.length)return;
+   el.files=dt.files;
+   if(el.files.length!==row.parts.length)throw Error('File restore unavailable');
+   restoring=true;el.dispatchEvent(new Event('change',{bubbles:true}));
+  }catch{if(data.photos[el.name]===id){photoStatus(el.name,true);delete data.photos[el.name];remove(id);persist()}}
+  finally{restoring=false;pending--;render()}
+ }
+ function discard(){
+  for(const id of Object.values(data.photos))remove(id);
+  try{sessionStorage.removeItem(key)}catch{}
+  data={photos:{}};dirty=false;
+ }
+ clear.addEventListener('click',()=>{
+  if(!confirm(root.dataset.lang==='zh'?'确定清除这份草稿和已选照片？':'Clear this draft and selected photos?'))return;
+  discard();form.reset();restoring=true;
+  for(const el of files)el.dispatchEvent(new Event('change',{bubbles:true}));
+  restoring=false;
+  $$('.q',form).forEach(q=>{setErr(q,null);syncOthers(q);limitMax(q)});
+  if(apply){if(event)form.elements.event_interest.value=event;setStep(0)}
+  failed=photoError=false;state='cleared';render();
+  form.scrollIntoView({block:'start'});
+ });
+ let old;
+ try{old=JSON.parse(sessionStorage.getItem(key))}catch{}
+ if(old&&Date.now()-old.time>ttl){data=old;discard();old=null}
+ const legacy=apply&&store.get('av-application');
+ if(!old&&legacy){try{old={values:JSON.parse(legacy),photos:{},step:0}}catch{}}
+ if(old&&old.values){
+  data=old;dirty=true;
+  for(const el of controls){
+   if(el.type==='file'||!(el.name in data.values))continue;
+   const v=data.values[el.name];
+   if(el.type==='checkbox'||el.type==='radio')el.checked=[].concat(v).includes(el.value);
+   else if(!legacy||!event||el.name!=='event_interest')el.value=v;
+  }
+  $$('.q',form).forEach(q=>{syncOthers(q);limitMax(q)});
+  if(apply)setStep(Math.max(0,Math.min(5,data.step||0)));
+  if(legacy){save();if(!failed)store.del('av-application')}
+  photoError=Object.keys(data.missing||{}).length>0;state='restored';render();
+  for(const el of files)if(data.photos[el.name])recover(el,data.photos[el.name]);
+  if(performance.getEntriesByType('navigation')[0]?.type==='reload'&&Number.isFinite(data.y)){
+   const y=data.y;
+   window.addEventListener('pageshow',()=>{if(!scrollY&&y>0)scrollTo({top:y,behavior:'instant'})},{once:true});
+  }
+ }
+ if(apply)db().catch(()=>{});
+ form.addEventListener('click',e=>{
+  if(pending&&e.target.closest('#next')&&getStep()===5){e.preventDefault();e.stopImmediatePropagation();bar.scrollIntoView({block:'center'})}
+ },true);
+ form.addEventListener('input',e=>{
+  if(apply&&!started){started=true;track('apply_start')}
+  if(e.target.type!=='file')save();
+ });
+ form.addEventListener('change',e=>{
+  if(restoring||finished)return;
+  if(e.target.type==='file')cachePhoto(e.target);else save();
+ });
+ function flush(){if(dirty&&!finished){data.y=scrollY;save()}}
+ addEventListener('pagehide',flush);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+ return {save,complete(){finished=true;discard();bar.hidden=true}};
+}
+
 var form = $('#appform');
 if (form) (function () {
   var panels = $$('.panel', form), tabs = $$('.ftabs li', form);
@@ -270,7 +447,7 @@ if (form) (function () {
     backBtn.hidden = step === 0;
     tabs.forEach(function (t, i) { t.classList.toggle('on', i === step); t.classList.toggle('done', i < step); });
   }
-  function show(i) { panels.forEach(function (p, k) { p.hidden = k !== i; }); step = i; updateProgress(); form.scrollIntoView({ block: 'start' }); track('apply_step', { step: i + 1 }); }
+  function show(i) { panels.forEach(function (p, k) { p.hidden = k !== i; }); step = i; updateProgress(); draft.save(); form.scrollIntoView({ block: 'start' }); track('apply_step', { step: i + 1 }); }
   nextBtn.addEventListener('click', function () {
     var bad = validateIn(panels[step]);
     if (bad) { focusQ(bad); return; }
@@ -313,44 +490,14 @@ if (form) (function () {
   var dob = $('#f-dob');
   if (dob) { var t = new Date(); dob.max = (t.getFullYear() - 18) + '-12-31'; dob.min = '1940-01-01'; }
 
-  /* autosave text answers (photos can't be saved by the browser) */
-  var SAVE = 'av-application';
-  function save() {
-    var data = {};
-    $$('input,select,textarea', form).forEach(function (el) {
-      if (!el.name || el.type === 'file') return;
-      if (el.type === 'checkbox' || el.type === 'radio') {
-        if (!el.checked) return;
-        if (el.type === 'checkbox') (data[el.name] = data[el.name] || []).push(el.value); else data[el.name] = el.value;
-      } else if (el.value) data[el.name] = el.value;
-    });
-    store.set(SAVE, JSON.stringify(data));
-  }
-  function restore() {
-    var raw = store.get(SAVE); if (!raw) return;
-    var data; try { data = JSON.parse(raw); } catch (e) { return; }
-    $$('input,select,textarea', form).forEach(function (el) {
-      if (!el.name || el.type === 'file' || !(el.name in data)) return;
-      if (el.name === 'event_interest' && ev) return;
-      var v = data[el.name];
-      if (el.type === 'checkbox') el.checked = [].concat(v).indexOf(el.value) >= 0;
-      else if (el.type === 'radio') el.checked = el.value === v;
-      else el.value = v;
-    });
-    $$('.q', form).forEach(function (q) { syncOthers(q); limitMax(q); });
-  }
-  var saveT;
-  var started = false;
-  form.addEventListener('input', function () { if (!started) { started = true; track('apply_start'); } clearTimeout(saveT); saveT = setTimeout(save, 400); });
-  form.addEventListener('change', function () { clearTimeout(saveT); saveT = setTimeout(save, 100); });
-
+  var draft;
   function finish(sent) {
     panels.forEach(function (p) { p.hidden = true; });
     $('.ftabs', form).hidden = true; $('#actions').hidden = true;
     $('#previewnote').hidden = sent;
     var d = $('#done'); d.hidden = false;
     if (sent) track('apply_submit', { event_slug: (form.elements.event_interest && form.elements.event_interest.value) || 'any' });
-    store.del(SAVE);
+    if(sent)draft.complete();
     form.scrollIntoView({ block: 'start' }); d.focus({ preventScroll: true });
   }
   function submit() {
@@ -365,13 +512,14 @@ if (form) (function () {
       .catch(function () { progress.textContent = M('failed'); progress.style.color = 'var(--err)'; nextBtn.disabled = false; backBtn.disabled = false; nextBtn.textContent = M('submit'); });
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); });
-  restore();
+  draft = enableDraft(form, function(){return step;}, function(i){step=i; panels.forEach(function(p,k){p.hidden=k!==step;}); updateProgress(); updateCounts();});
   window.__avForm = { updateProgress: updateProgress, updateCounts: updateCounts };
 })();
 
 /* ---------------- partner form ---------------- */
 var pform = $('#partnerform');
 if (pform) {
+  var partnerDraft=enableDraft(pform);
   pform.addEventListener('submit', function (e) {
     e.preventDefault();
     var bad = validateIn(pform); if (bad) { focusQ(bad); return; }
@@ -379,7 +527,7 @@ if (pform) {
     if (!CONFIG.endpoint) { pform.hidden = true; $('#pdone').hidden = false; $('#ppreview').hidden = false; return; }
     btn.disabled = true; btn.textContent = M('sending');
     collect(pform).then(function (data) { data.form_type = 'partner'; return send(data); })
-      .then(function () { pform.hidden = true; $('#pdone').hidden = false; track('partner_submit'); })
+      .then(function () { partnerDraft.complete(); pform.hidden = true; $('#pdone').hidden = false; track('partner_submit'); })
       .catch(function () { msg.textContent = M('failed'); btn.disabled = false; btn.textContent = M('send'); });
   });
 }
